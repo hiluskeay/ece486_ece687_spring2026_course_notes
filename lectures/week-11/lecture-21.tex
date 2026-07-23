@@ -1,8 +1,122 @@
-\documentclass[../../master-handout.tex]{subfiles}
+\section{Lecture 21 (Wed, Jul 22)} 
+\sidenote{\textbf{Scribe:} Hilus Keay \\ \textbf{Date:} Wed, Jul 22, 2026} 
 
-\begin{document}
+\subsection{Recall} 
+\subsubsection{Convex Unconstrained Optimization} 
+$$ \min c(u) \quad \text{where } u \in \mathbb{R}^m $$ 
+$$ \frac{\partial c}{\partial u}(u^*) = 0 $$ 
 
-\section{Lecture 21 (Wed, Jul 22)}
-\sidenote{\textbf{Scribe:} [Student Name Here] \\ \textbf{Date:} Wed, Jul 22, 2026}
+\subsubsection{Convex Equality Constrained Optimization} 
+$$ \min c(u) \quad \text{where } u \in \mathbb{R}^m $$ 
+$$ \text{subject to } h(u) = 0 \quad \text{where } h \in \mathbb{R}^k $$ 
+$$ \frac{\partial L}{\partial u}(u^*, \lambda^*) = 0 $$ 
+where $$ L(u, \lambda) = c(u) + \lambda^T h(u) $$ 
 
-\end{document}
+---
+
+\subsection{Example 1: Equality Constrained Optimization (ECO)} 
+Let $A \in \mathbb{R}^{k \times m}$ where $k \le m$. 
+Assume the constraints are linearly independent, meaning $\text{rank}(A) = k$. 
+\sidenote{This implies that the matrix $(AA^T)^{-1}$ exists.[cite: 1]}
+
+Minimize $\frac{1}{2}||u||^2$ subject to $Au = b$.  
+Here, $c(u) = \frac{1}{2}u^Tu$ and $h(u) = Au - b$. 
+
+The Lagrangian is given by: 
+\begin{fullwidth} 
+$$ L(u, \lambda) = \frac{1}{2}||u||^2 + \lambda^T(Au - b) $$ 
+\end{fullwidth} 
+
+Taking the partial derivatives: 
+$$ \frac{\partial L}{\partial \lambda} = (Au - b)^T = 0 \implies Au - b = 0 $$ 
+$$ \frac{\partial L}{\partial u} = \frac{1}{2}(2u^T) + \lambda^TA = 0 \implies u = -A^T\lambda $$ 
+
+Substituting $u$ back into the constraint equation: 
+$$ A(-A^T\lambda) - b = 0 \implies -AA^T\lambda = b \implies \lambda = -(AA^T)^{-1}b $$ 
+$$ u = A^T(AA^T)^{-1}b = A^\dagger b $$ 
+
+\subsection{Example 2: Equality Constrained Optimization (ECO)} 
+$$ \min \frac{1}{2}||\dot{q}||^2 \quad \text{subject to } J(q)\dot{q} = \dot{x}_d $$ 
+\textbf{Goal:} Find the joint velocities such that the slowest $\dot{q}$ matches the end effector velocities. 
+\sidenote{$J(q) \in \mathbb{R}^{r \times n}$. Because there are more unknowns than equations, the system has redundancy. Subject to constraints, we find one solution.[cite: 1]}
+
+Assuming $r < n$ and $k = r$, the inverse $(JJ^T)^{-1}$ exists. 
+$$ \dot{q}^* = J(q)^\dagger \dot{x}_d $$ 
+
+\subsection{Example 3: Equality Constrained Optimization (ECO)} 
+$$ \min \frac{1}{2}||\dot{q} - \dot{q}_{\text{desired}}||^2 \quad \text{subject to } J(q)\dot{q} = 0 $$ 
+\textbf{Goal:} Search for $\dot{q}$ in the Nullspace of $J(q)$ so that the End Effector does not move. 
+$$ \dot{q}^* = \mathcal{N}(J(q))\dot{q}_{\text{desired}} $$ 
+\sidenote{$\mathcal{N}(J(q))$ represents the orthogonal projection of $\dot{q}_{\text{desired}}$ onto the Nullspace of $J$.[cite: 1]}
+
+\sidenote{\textbf{Reminder:} The final exam will contain problems drawn from In-Class Exercises, Homeworks, and Tutorials.[cite: 1]}
+
+\textbf{Exercise:} 
+$$ \min ||J(q)\dot{q} - \dot{x}_d||^2 + \alpha||\dot{q}||^2 $$ 
+
+---
+
+\subsection{Inequality Constrained Optimization} 
+$$ \min c(u) \quad \text{subject to } h(u) \le 0, \quad h: \mathbb{R}^m \rightarrow \mathbb{R}^k $$ 
+Note that this evaluation is performed component-wise. 
+
+\subsubsection{Conditions for Optimality (Condensed)} 
+\begin{itemize}
+    \item If $h(u^*) < 0$, then $\frac{\partial c}{\partial u}(u^*) = 0$. 
+    \item If $h(u^*) = 0$, then either $\frac{\partial c}{\partial u}(u^*) = 0$ or $\frac{\partial c}{\partial u}(u^*) = -\lambda \frac{\partial h}{\partial u}(u^*)$. 
+\end{itemize}
+
+In General (where $k > 1$): 
+$$ \frac{\partial}{\partial u}(c(u^*) + \lambda^T h(u^*)) = 0 $$ 
+$$ \lambda^T h(u^*) = 0, \quad \lambda \ge 0 $$ 
+
+\subsection{In Summary (Conditions for Optimality)} 
+For the problem: 
+$$ \min c(u) \quad \text{subject to } h(u) \le 0 \quad \text{where } u \in \mathbb{R}^m, h: \mathbb{R}^m \rightarrow \mathbb{R}^k $$ 
+
+If $u^*$ is optimal, then there exists a $\lambda^*$ such that: 
+\begin{itemize}
+    \item $$ \frac{\partial L}{\partial u}(u^*, \lambda^*) = 0 $$ 
+    \item $$ \frac{\partial L}{\partial \lambda}(u^*, \lambda^*) \le 0 $$ 
+    \item $$ \lambda^{*T} h(u^*) = 0 $$ 
+    \item $$ \lambda^* \ge 0 $$ 
+\end{itemize}
+Here, the Lagrangian is $L(u, \lambda) = c(u) + \lambda^T h(u)$ (Only for Inequality). 
+
+For problems containing both types of constraints: 
+$$ \min c(u) \quad \text{subject to } h_1(u) = 0, h_2(u) \le 0 $$ 
+$$ L(u, \mu, \lambda) = c(u) + \mu^T h_1(u) + \lambda^T h_2(u) $$ 
+
+---
+
+\subsection{System Dynamics for Manipulators and Mobile Robotics} 
+Let $x \in \mathbb{R}^n$ represent the Robot Configuration and $u \in \mathbb{R}^m$ represent the Robot Control Input. 
+$$ \dot{x}(t) = f(x) + g(x)u $$ 
+This system is affine in $u$, where $f: \mathbb{R}^n \rightarrow \mathbb{R}^n$ and $g: \mathbb{R}^n \rightarrow \mathbb{R}^{n \times m}$. 
+\sidenote{If there is no $f(x)$ term, the system is considered ``driftless''.[cite: 1]}
+
+\subsubsection{Example: Case of Manipulators} 
+The standard manipulator dynamics are: 
+\begin{fullwidth} 
+$$ B(q)\ddot{q} + C(q, \dot{q})\dot{q} + F\dot{q} + g(q) = \tau $$ 
+\end{fullwidth} 
+
+Defining the state vector $x(t)$: 
+$$ x(t) = \begin{bmatrix} x_1(t) \\ x_2(t) \end{bmatrix} = \begin{bmatrix} q(t) \\ \dot{q}(t) \end{bmatrix} $$ 
+
+The state derivative $\dot{x}(t)$ becomes: 
+\begin{fullwidth} 
+$$ \dot{x}(t) = \begin{bmatrix} \dot{x}_1(t) \\ \dot{x}_2(t) \end{bmatrix} = \begin{bmatrix} \dot{q}(t) \\ \ddot{q}(t) \end{bmatrix} = \begin{bmatrix} x_2(t) \\ B(x_1(t))^{-1} (u(t) - C(x_1(t), x_2(t))x_2(t) - F x_2(t) - g(x_1(t))) \end{bmatrix} $$ 
+\end{fullwidth} 
+
+Breaking this into the $f(x) + g(x)u$ components yields: 
+$$ f(x) = \begin{bmatrix} x_2(t) \\ -B(x_1(t))^{-1} (C(x_1(t), x_2(t))x_2(t) + Fx_2(t) + g(x_1(t))) \end{bmatrix} $$ 
+$$ g(x) = \begin{bmatrix} 0 \\ B(x_1(t))^{-1} \end{bmatrix} $$ 
+
+\subsubsection{Example: Mobile Robotics} 
+For a mobile robot, let the input variables be $u = \begin{bmatrix} a \\ \omega \end{bmatrix}$. 
+The system dynamics formatted as $\dot{x} = f(x) + g(x)u$ are given by: 
+
+\begin{fullwidth} 
+$$ \begin{bmatrix} \dot{p}_x \\ \dot{p}_y \\ \dot{\theta} \\ \dot{\phi} \\ \dot{v} \end{bmatrix} = \begin{bmatrix} x_3 \cos(x_4) \\ x_3 \sin(x_4) \\ 0 \\ 0 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} a \\ \omega \end{bmatrix} $$ 
+\end{fullwidth} 
